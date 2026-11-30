@@ -8,6 +8,10 @@ keywords = ["redragon", "m711", "mouse", "tui", "hidraw"]
 categories = ["command-line-utilities", "hardware-support"]
 
 [dependencies]
+libc = "0.2"
+ratatui = "0.30"
+serde = { version = "1", features = ["derive"] }
+toml = "1"
 
 [profile.release]
 lto = true
