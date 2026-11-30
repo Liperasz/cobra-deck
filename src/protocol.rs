@@ -718,7 +718,8 @@ impl MacroEvent {
             [0x04, key, _] => MacroEvent::KeyUp(key),
             [0x81, bit, _] if button(bit).is_some() => MacroEvent::MouseDown(button(bit).unwrap()),
             [0x01, bit, _] if button(bit).is_some() => MacroEvent::MouseUp(button(bit).unwrap()),
-            [0x06, lo, hi] => MacroEvent::Delay(u16::from_le_bytes([lo, hi])),
+            // waits are stored in 10 ms units
+            [0x06, lo, hi] => MacroEvent::Delay(u16::from_le_bytes([lo, hi]).saturating_mul(10)),
             [0x02, x, y] => MacroEvent::Move {
                 x: x as i8,
                 y: y as i8,
@@ -734,7 +735,7 @@ impl MacroEvent {
             MacroEvent::MouseDown(b) => [0x81, b.bit(), 0],
             MacroEvent::MouseUp(b) => [0x01, b.bit(), 0],
             MacroEvent::Delay(ms) => {
-                let [lo, hi] = ms.max(1).to_le_bytes();
+                let [lo, hi] = (ms / 10).max(1).to_le_bytes();
                 [0x06, lo, hi]
             }
             MacroEvent::Move { x, y } => [0x02, x as u8, y as u8],
@@ -757,12 +758,12 @@ impl MacroEvent {
 
 fn decode_macro(bytes: &[u8]) -> Vec<MacroEvent> {
     let mut events = Vec::new();
-    for chunk in bytes.chunks_exact(3) {
+    for chunk in bytes.as_chunks::<3>().0 {
         // zero padding ends the macro; the factory leaves 0xff filler in some slots
-        if chunk == [0, 0, 0] || chunk[0] == 0xff {
+        if *chunk == [0, 0, 0] || chunk[0] == 0xff {
             break;
         }
-        events.push(MacroEvent::decode([chunk[0], chunk[1], chunk[2]]));
+        events.push(MacroEvent::decode(*chunk));
     }
     events
 }
@@ -1014,7 +1015,7 @@ mod tests {
             MacroEvent::Move { x: -5, y: 10 },
         ];
         let bytes = encode_macro(&events);
-        assert_eq!(&bytes[..6], &[0x84, 0x04, 0x00, 0x06, 0x2c, 0x01]);
+        assert_eq!(&bytes[..6], &[0x84, 0x04, 0x00, 0x06, 0x1e, 0x00]);
         assert_eq!(decode_macro(&bytes), events);
     }
 

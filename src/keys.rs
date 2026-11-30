@@ -126,11 +126,6 @@ pub fn name(code: u8) -> String {
         .unwrap_or_else(|| format!("key 0x{code:02x}"))
 }
 
-// position in KEYS, used by the key list picker
-pub fn index(code: u8) -> usize {
-    KEYS.iter().position(|(c, _)| *c == code).unwrap_or(0)
-}
-
 // modifier bits used by key combos
 pub const MOD_CTRL: u8 = 0x01;
 pub const MOD_SHIFT: u8 = 0x02;

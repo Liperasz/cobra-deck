@@ -1,8 +1,11 @@
+mod app;
 mod cli;
 mod device;
 mod keys;
 mod persist;
 mod protocol;
+mod theme;
+mod ui;
 
 use std::env;
 use std::process::ExitCode;
@@ -30,6 +33,7 @@ fn main() -> ExitCode {
     let args: Vec<&str> = args.iter().map(String::as_str).collect();
 
     let result = match args.as_slice() {
+        [] => run_tui(),
         ["show"] => cli::show(),
         ["dpi", level, value] => cli::set_dpi(level, value, None),
         ["dpi", level, value, profile] => cli::set_dpi(level, value, Some(profile)),
@@ -54,4 +58,16 @@ fn main() -> ExitCode {
         return ExitCode::FAILURE;
     }
     ExitCode::SUCCESS
+}
+
+// reads the mouse before touching the terminal, so a missing mouse is a plain error message
+fn run_tui() -> Result<()> {
+    let mut app = app::App::new()?;
+
+    // ratatui::init also restores the terminal if the app panics
+    let mut terminal = ratatui::init();
+    let result = app.run(&mut terminal);
+    ratatui::restore();
+
+    result
 }
