@@ -1,0 +1,14 @@
+[package]
+name = "cobra-deck"
+version = "0.1.0"
+edition = "2024"
+description = "Terminal app to configure the Redragon M711 Cobra gaming mouse on Linux"
+readme = "README.md"
+keywords = ["redragon", "m711", "mouse", "tui", "hidraw"]
+categories = ["command-line-utilities", "hardware-support"]
+
+[dependencies]
+
+[profile.release]
+lto = true
+strip = true
