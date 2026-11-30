@@ -1,0 +1,2 @@
+# cobra-deck: let the logged-in user configure the Redragon M711 Cobra (04d9:fc30)
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="04d9", ATTRS{idProduct}=="fc30", TAG+="uaccess"
